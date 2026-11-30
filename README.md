@@ -1,5 +1,10 @@
 # Binary Watch
 
+<p align="center">
+  <img src="BinaryWatch_cover.png" width="480"
+       alt="Binary Watch rev A1 board showing 03:08: hour LEDs 2 and 1 lit, minute LED 8 lit">
+</p>
+
 An open-source binary wristwatch: 11 LEDs, two pushers, a CR2032 cell and a
 32.768 kHz crystal. Press a button and the time lights up in binary for three
 seconds; the rest of the time the watch is dark and draws next to nothing.
@@ -7,28 +12,20 @@ seconds; the rest of the time the watch is dark and draws next to nothing.
 Hardware is a Ø 40 mm KiCad board built for JLCPCB assembly. Firmware runs on
 [Zephyr RTOS](https://zephyrproject.org) on an STM32G030.
 
-```
-                    ( MODE )
-              .-----------------.
-           .'                     '.
-         /    ●    ●    ●    ●    ●    \      hours     16  8  4  2  1
-        |                               |
-        |             [ MCU ]           |
-        |                               |
-         \  ●    ●    ●    ●    ●    ●  /     minutes   32 16  8  4  2  1
-           '.                     .'
-              '-----------------'
-                     ( SET )
-```
-
 ## Reading the time
 
-Add up the lit LEDs in each row. Hours are 24 h (0–23), minutes 0–59.
+The top row is hours (16 8 4 2 1), the bottom row minutes (32 16 8 4 2 1),
+most significant bit on the left. Add up the lit LEDs in each row. Hours are
+24 h (0–23), minutes 0–59.
+
+The photo above reads **03:08**: hours 2 + 1, minutes 8. Another example:
 
 ```
 hours     16  8  4  2  1          ○  ●  ●  ○  ●       8 + 4 + 1   = 13
 minutes   32 16  8  4  2  1       ●  ○  ○  ●  ○  ●    32 + 4 + 1  = 37    -> 13:37
 ```
+
+MODE is the pusher at 12 o'clock, above the hour row; SET is at 6 o'clock.
 
 ## Using it
 
@@ -174,9 +171,9 @@ Rev A1 hardware with firmware 0.1.0:
 
 - [x] Board fabricated and assembled
 - [x] Firmware boots on the board: crystal starts, RTC runs, lamp test, set-time prompt
+- [x] Time set with the pushers and shown on the board (photo above)
 - [x] Field firmware enters STOP1 with the debug port off
 - [x] Debouncer and UI pass their host tests
-- [ ] Full button flow checked on the board
 - [ ] Sleep current measured
 - [ ] Timekeeping accuracy measured and RTC calibration value picked
 

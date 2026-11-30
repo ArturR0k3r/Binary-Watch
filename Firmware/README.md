@@ -150,10 +150,10 @@ and the setting survives resets (it lives in the backup domain).
 
 ## Not done yet
 
-- **Partly checked on hardware.** The debug image boots on rev A1: the LSE
-  starts, the RTC comes up, the lamp test runs and the watch prompts for the
-  time. Still to check on the board: the button flow, STOP1 sleep current
-  with the field image, and RTC drift.
+- **Partly checked on hardware.** On rev A1 the LSE starts, the RTC comes
+  up, the lamp test runs, and the time can be set with the pushers and read
+  back. Still to check on the board: STOP1 sleep current with the field
+  image, and RTC drift.
 - No low-battery warning. The G030's ADC can measure VDD against VREFINT;
   it would fit in the remaining flash.
 - No watchdog. The IWDG keeps running in STOP, so it would need periodic
