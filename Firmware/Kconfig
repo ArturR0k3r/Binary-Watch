@@ -1,0 +1,3 @@
+# SPDX-License-Identifier: Apache-2.0
+rsource "subsys/watch/Kconfig"
+source "Kconfig.zephyr"

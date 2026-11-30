@@ -1,0 +1,21 @@
+# Copyright (c) 2026 PenEngineering S.R.L
+# SPDX-License-Identifier: Apache-2.0
+
+description: |
+  Binary watch LED display: one GPIO per LED, hours on one row and minutes
+  on the other. Each list is most significant bit first, so the first
+  hour-gpios entry is the "16" LED and the first minute-gpios entry the
+  "32" LED. A lit LED is the active level of its GPIO flags.
+
+compatible: "penengineering,binary-watch-display"
+
+properties:
+  hour-gpios:
+    type: phandle-array
+    required: true
+    description: Hour LEDs 16 8 4 2 1 (5 entries).
+
+  minute-gpios:
+    type: phandle-array
+    required: true
+    description: Minute LEDs 32 16 8 4 2 1 (6 entries).

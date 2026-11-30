@@ -1,0 +1,7 @@
+# Binary Watch rev A1
+# Copyright (c) 2026 PenEngineering S.R.L
+# SPDX-License-Identifier: Apache-2.0
+
+# U1 is an STM32G030F6P6 (TSSOP-20, 32 KB flash, 8 KB SRAM).
+config BOARD_BINARY_WATCH
+	select SOC_STM32G030XX

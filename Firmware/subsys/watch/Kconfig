@@ -1,0 +1,131 @@
+# SPDX-License-Identifier: Apache-2.0
+#
+# Binary Watch firmware. See README.md.
+
+menu "Binary Watch"
+
+config BINARY_WATCH
+	bool "Binary watch firmware"
+	default y
+	depends on DT_HAS_PENENGINEERING_BINARY_WATCH_DISPLAY_ENABLED
+	select GPIO
+	select RTC
+	help
+	  11-LED binary watch: hours on 5 LEDs, minutes on 6, time on the RTC,
+	  two pushers (MODE, SET), STOP1 between presses.
+
+if BINARY_WATCH
+
+module = BINARY_WATCH
+module-str = Binary watch
+source "subsys/logging/Kconfig.template.log_config"
+
+menu "Display"
+
+config BINARY_WATCH_SHOW_MS
+	int "Time display duration (ms)"
+	default 3000
+	range 500 30000
+	help
+	  How long a MODE press shows the time. The LEDs are the battery's
+	  main load (about 1 mA each): 3 s at 20 reads a day is most of a
+	  CR2032's year.
+
+config BINARY_WATCH_SECONDS_MS
+	int "Seconds view duration (ms), 0 to disable"
+	default 5000
+	range 0 60000
+	help
+	  SET while the time is shown switches to seconds on the minute row
+	  (hour row dark), handy when setting the watch against a reference.
+
+config BINARY_WATCH_12H
+	bool "12-hour display"
+	help
+	  Show 1..12 instead of 0..23. There is no AM/PM LED, so the set
+	  modes always work in 24 h to keep the hour unambiguous.
+
+config BINARY_WATCH_SET_TIMEOUT_MS
+	int "Set mode inactivity timeout (ms)"
+	default 30000
+	range 5000 120000
+	help
+	  Without a key press for this long, the set modes give up and go to
+	  sleep without changing the time.
+
+config BINARY_WATCH_BLINK_MS
+	int "Set mode marker blink half-period (ms)"
+	default 250
+	range 50 1000
+
+config BINARY_WATCH_LAMP_TEST
+	bool "Lamp test at power-up"
+	default y
+	help
+	  Light each LED in turn at boot (a fresh cell or a reset): an
+	  assembly check that costs nothing in normal use.
+
+config BINARY_WATCH_LAMP_TEST_STEP_MS
+	int "Lamp test step (ms)"
+	default 60
+	range 10 1000
+	depends on BINARY_WATCH_LAMP_TEST
+
+endmenu
+
+menu "Buttons"
+
+config BINARY_WATCH_DEBOUNCE_MS
+	int "Debounce (ms)"
+	default 20
+	range 5 100
+	help
+	  A pin must be quiet this long after its last edge before its level
+	  counts.
+
+config BINARY_WATCH_MODE_HOLD_MS
+	int "Hold MODE to enter set mode (ms)"
+	default 1500
+	range 500 5000
+
+config BINARY_WATCH_SET_REPEAT_DELAY_MS
+	int "Hold SET before auto-repeat (ms)"
+	default 500
+	range 200 3000
+
+config BINARY_WATCH_SET_REPEAT_MS
+	int "SET auto-repeat period (ms)"
+	default 150
+	range 50 1000
+
+config BINARY_WATCH_KEY_STUCK_MS
+	int "Held key is treated as stuck after (ms)"
+	default 15000
+	range 3000 120000
+	help
+	  A key held this long stops auto-repeating and stops keeping the MCU
+	  out of STOP (a strap or sleeve pressing a pusher). The pull-up still
+	  draws about 75 uA through a closed switch; nothing in firmware can
+	  avoid that.
+
+endmenu
+
+config BINARY_WATCH_RTC_CALIBRATION
+	bool "Apply an RTC calibration at boot"
+	select RTC_CALIBRATION
+	help
+	  Trim the crystal's frequency error with the RTC's smooth
+	  calibration (~0.95 ppm steps, -487..+488 ppm).
+
+config BINARY_WATCH_RTC_CALIBRATION_PPB
+	int "RTC calibration (ppb, positive = faster)"
+	default 0
+	range -487000 488000
+	depends on BINARY_WATCH_RTC_CALIBRATION
+	help
+	  A watch that loses 2 s/day runs 23 ppm slow: set 23000. Measure
+	  over a week or more; 1 ppm is 2.6 s/month.
+
+endif # BINARY_WATCH
+
+endmenu

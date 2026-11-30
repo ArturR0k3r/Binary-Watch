@@ -1,0 +1,17 @@
+# West workspace created by `west init -l Firmware` at the repository root
+/.west/
+/akira-os/
+/zephyr/
+/modules/
+
+# Builds
+build*/
+twister-out*/
+
+# Windows download markers
+*:Zone.Identifier
+
+# KiCad backups and locks
+*-backups/
+\#auto_saved_files\#
+~*.lck

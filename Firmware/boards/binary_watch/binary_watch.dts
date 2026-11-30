@@ -1,0 +1,103 @@
+/*
+ * Binary Watch rev A1 — STM32G030F6P6, CR2032 direct, 32.768 kHz LSE.
+ * Copyright (c) 2026 PenEngineering S.R.L
+ * SPDX-License-Identifier: Apache-2.0
+ *
+ * Pin map from Hardware/Watch.kicad_sch (U1, TSSOP-20). Several G030F6 pads
+ * bond more than one GPIO; only the one named here is ever configured, the
+ * others keep their reset state (analog), so they neither fight nor leak:
+ *   pin 1  PB7/PB8          -> PB7  MODE (SW1)
+ *   pin 2  PC14/PB9         -> OSC32_IN (LSE)
+ *   pin 15 PB0/PB1/PB2/PA8  -> PA8  minute LED 4
+ *   pin 16 PA11[PA9]        -> PA11 minute LED 2 (no remap)
+ *   pin 17 PA12[PA10]       -> PA12 minute LED 1 (no remap)
+ *   pin 20 PB3/PB4/PB5/PB6  -> PB5  SET (SW2)
+ * PA13/PA14 stay SWD (TP2/TP3). Every LED is on port A.
+ */
+
+/dts-v1/;
+#include <st/g0/stm32g030X6.dtsi>
+#include <zephyr/dt-bindings/input/input-event-codes.h>
+
+/ {
+	model = "PenEngineering Binary Watch rev A1";
+	compatible = "penengineering,binary-watch";
+
+	chosen {
+		zephyr,sram = &sram0;
+		zephyr,flash = &flash0;
+	};
+
+	/* D1..D11, anode through R1..R11 (1 k) to the GPIO, cathode to GND. */
+	display: binary-display {
+		compatible = "penengineering,binary-watch-display";
+		/* D1..D5 = 16 8 4 2 1, U1 pins 7..11 */
+		hour-gpios = <&gpioa 0 GPIO_ACTIVE_HIGH>,
+			     <&gpioa 1 GPIO_ACTIVE_HIGH>,
+			     <&gpioa 2 GPIO_ACTIVE_HIGH>,
+			     <&gpioa 3 GPIO_ACTIVE_HIGH>,
+			     <&gpioa 4 GPIO_ACTIVE_HIGH>;
+		/* D6..D11 = 32 16 8 4 2 1, U1 pins 12..17 */
+		minute-gpios = <&gpioa 5 GPIO_ACTIVE_HIGH>,
+			       <&gpioa 6 GPIO_ACTIVE_HIGH>,
+			       <&gpioa 7 GPIO_ACTIVE_HIGH>,
+			       <&gpioa 8 GPIO_ACTIVE_HIGH>,
+			       <&gpioa 11 GPIO_ACTIVE_HIGH>,
+			       <&gpioa 12 GPIO_ACTIVE_HIGH>;
+	};
+
+	/* KMR2 pushers to GND, internal pull-ups (no external resistors). */
+	buttons {
+		compatible = "gpio-keys";
+
+		btn_mode: btn_mode {
+			gpios = <&gpiob 7 (GPIO_ACTIVE_LOW | GPIO_PULL_UP)>;
+			label = "MODE (SW1, 12 h)";
+			zephyr,code = <INPUT_KEY_MENU>;
+		};
+
+		btn_set: btn_set {
+			gpios = <&gpiob 5 (GPIO_ACTIVE_LOW | GPIO_PULL_UP)>;
+			label = "SET (SW2, 6 h)";
+			zephyr,code = <INPUT_KEY_ENTER>;
+		};
+	};
+
+	aliases {
+		watch-mode = &btn_mode;
+		watch-set = &btn_set;
+		sw0 = &btn_mode;
+		sw1 = &btn_set;
+		rtc = &rtc;
+	};
+};
+
+/*
+ * Y1 is an Epson FC-135 at CL = 12.5 pF. Per ST AN2867 a 12.5 pF crystal
+ * needs more gain than the G0 LSE's low drive can guarantee: 2 = medium-high
+ * (0 low, 1 medium-low, 2 medium-high, 3 high). A 6-7 pF crystal would run
+ * on low drive for a few hundred nA less.
+ */
+&clk_lse {
+	driving-capability = <2>;
+	status = "okay";
+};
+
+/* HSISYS = 16 MHz / 8 = 2 MHz: plenty for 11 GPIOs, a fraction of the run current. */
+&clk_hsi {
+	hsi-div = <8>;
+	status = "okay";
+};
+
+&rcc {
+	clocks = <&clk_hsi>;
+	clock-frequency = <DT_FREQ_M(2)>;
+	ahb-prescaler = <1>;
+	apb1-prescaler = <1>;
+};
+
+&rtc {
+	clocks = <&rcc STM32_CLOCK(APB1, 10)>,
+		 <&rcc STM32_SRC_LSE RTC_SEL(1)>;
+	status = "okay";
+};

@@ -1,0 +1,30 @@
+# SPDX-License-Identifier: Apache-2.0
+#
+# Binary Watch firmware, built on AkiraOS as a Zephyr module like the other
+# PenEngineering products. `west init -l Firmware && west update` fetches
+# AkiraOS and, through its import, Zephyr v4.3.0.
+#
+# Nothing of AkiraOS is compiled in (CONFIG_AKIRA_OS=n, see README): the
+# allowlist keeps the workspace to what an STM32G0 build needs, so WAMR and
+# TFLite Micro are not fetched.
+manifest:
+  remotes:
+    - name: akira
+      url-base: https://github.com/ArturR0k3r
+  projects:
+    - name: akira-os
+      remote: akira
+      repo-path: AkiraOS        # the GitHub repo is AkiraOS, not akira-os
+      # Release tag, fully qualified: upstream also has a *branch* named
+      # v1.6.7 (and no v1.6.x branch at all).
+      revision: refs/tags/v1.6.7
+      path: akira-os
+      west-commands: scripts/west-commands.yml   # `west akira` release helpers
+      import:
+        name-allowlist:
+          - zephyr
+          - cmsis_6
+          - hal_stm32
+          - segger              # RTT for debug.conf
+  self:
+    path: Firmware
